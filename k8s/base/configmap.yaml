@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: translation-bridge-config
+  namespace: translation-bridge
+  labels:
+    app: translation-bridge
+data:
+  # Application Settings
+  APP_NAME: "TranslateLive"
+  APP_VERSION: "0.1.0"
+  APP_ENVIRONMENT: "production"
+  APP_DEBUG: "false"
+  APP_HOST: "0.0.0.0"
+  APP_PORT: "8000"
+  APP_WORKERS: "4"
+
+  # Logging Settings
+  APP_LOG_LEVEL: "INFO"
+  APP_JSON_LOGS: "true"
+
+  # Redis Settings
+  APP_REDIS_HOST: "redis-headless"
+  APP_REDIS_PORT: "6379"
+  APP_REDIS_DB: "0"
+  APP_REDIS_MAX_CONNECTIONS: "50"
+  APP_REDIS_TIMEOUT: "5"
+
+  # Audio Settings
+  APP_AUDIO_CHUNK_DURATION_MS: "40"
+  APP_AUDIO_BUFFER_DURATION_MS: "2000"
+  APP_AUDIO_SAMPLE_RATE: "16000"
+  APP_AUDIO_CHANNELS: "1"
+  APP_AUDIO_SAMPLE_WIDTH: "2"
+
+  # WebSocket Settings
+  APP_WS_HEARTBEAT_INTERVAL: "30"
+  APP_WS_MAX_MESSAGE_SIZE: "10485760"  # 10MB
+  APP_WS_PING_TIMEOUT: "20"
+
+  # Session Settings
+  APP_SESSION_TTL: "3600"
+  APP_MAX_CONTEXT_EXCHANGES: "10"
+  APP_CONTEXT_TOKEN_BUDGET: "500"
+
+  # Service Settings
+  APP_STT_PROVIDER: "deepgram"
+  APP_TTS_PROVIDER: "elevenlabs"
+
+  # Rate Limiting
+  APP_RATE_LIMIT_ENABLED: "true"
+  APP_RATE_LIMIT_REQUESTS: "100"
+  APP_RATE_LIMIT_WINDOW: "60"
+
+  # Circuit Breaker Settings
+  APP_CIRCUIT_BREAKER_FAILURE_THRESHOLD: "5"
+  APP_CIRCUIT_BREAKER_TIMEOUT: "60"
+  APP_CIRCUIT_BREAKER_RECOVERY_TIMEOUT: "30"
+
+  # Retry Settings
+  APP_RETRY_MAX_ATTEMPTS: "3"
+  APP_RETRY_INITIAL_DELAY: "1.0"
+  APP_RETRY_MAX_DELAY: "60.0"
+  APP_RETRY_EXPONENTIAL_BASE: "2.0"
+
+  # Health Check Settings
+  APP_HEALTH_CHECK_INTERVAL: "30"
+
+  # Metrics Settings
+  APP_METRICS_ENABLED: "true"
+  APP_METRICS_PORT: "9090"
+
+  # CORS Settings
+  APP_CORS_ENABLED: "true"
+  APP_CORS_ORIGINS: "https://yourdomain.com,https://www.yourdomain.com"
