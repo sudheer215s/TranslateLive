@@ -301,3 +301,4 @@ def initialize_metrics(app_name: str, version: str, environment: str):
         "environment": environment,
     })
     logger.info("metrics_initialized", app_name=app_name, version=version)
+
