@@ -1,0 +1,19 @@
+# Streamlit Dashboard Dependencies
+
+# Streamlit Framework
+streamlit==1.31.0
+
+# Audio Handling
+streamlit-webrtc==0.47.1        # Browser microphone access (WebRTC)
+pydub==0.25.1                   # Audio format conversion
+soundfile==0.12.1               # WAV file I/O
+scipy==1.12.0                   # Audio resampling
+
+# WebSocket Client (already in base.txt, included here for clarity)
+websockets==12.0
+
+# Audio Processing
+numpy==1.26.3                   # Audio array manipulation
+
+# UI Enhancements
+streamlit-extras==0.3.6         # Additional Streamlit components
