@@ -1,0 +1,26 @@
+# Core Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+websockets==12.0
+
+# Async & Concurrency
+asyncio==3.4.3
+aioredis==2.0.1
+
+# Data Validation & Config
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Redis Client
+redis[hiredis]==5.0.1
+
+# Logging
+structlog==24.1.0
+python-json-logger==2.0.7
+
+# Monitoring
+prometheus-client==0.19.0
+
+# Utils
+python-multipart==0.0.6
+httpx==0.26.0
