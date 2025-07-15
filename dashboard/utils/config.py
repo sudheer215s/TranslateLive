@@ -56,3 +56,4 @@ class DashboardSettings(BaseSettings):
 
 # Global settings instance
 settings = DashboardSettings()
+
