@@ -151,3 +151,4 @@ class AudioProcessor:
         # Each sample is 2 bytes (16-bit)
         num_samples = len(audio_bytes) // cls.TARGET_WIDTH
         return num_samples / cls.TARGET_SAMPLE_RATE
+
