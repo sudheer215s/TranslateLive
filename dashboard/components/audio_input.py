@@ -166,3 +166,4 @@ def render_text_input():
             st.info("💡 Text-only mode displays input but doesn't send to backend. Use audio modes for full pipeline testing.")
         else:
             st.warning("Please enter some text")
+
