@@ -1,0 +1,169 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: translation-bridge-alerts
+  namespace: translation-bridge
+  labels:
+    app: translation-bridge
+    prometheus: kube-prometheus
+spec:
+  groups:
+  - name: translation-bridge.rules
+    interval: 30s
+    rules:
+    # Availability Alerts
+    - alert: TranslationBridgeDown
+      expr: up{job="translation-bridge"} == 0
+      for: 5m
+      labels:
+        severity: critical
+        component: translation-bridge
+      annotations:
+        summary: "Translation Bridge service is down"
+        description: "Translation Bridge instance {{ $labels.pod }} is down for more than 5 minutes"
+
+    - alert: TranslationBridgeHighPodRestarts
+      expr: rate(kube_pod_container_status_restarts_total{namespace="translation-bridge",pod=~"translation-bridge-.*"}[15m]) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High pod restart rate"
+        description: "Pod {{ $labels.pod }} is restarting frequently ({{ $value }} restarts/minute)"
+
+    # Performance Alerts
+    - alert: TranslationBridgeHighLatency
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="translation-bridge"}[5m])) > 3
+      for: 10m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High API latency detected"
+        description: "95th percentile latency is {{ $value }}s (threshold: 3s) on {{ $labels.pod }}"
+
+    - alert: TranslationBridgeCriticalLatency
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="translation-bridge"}[5m])) > 5
+      for: 5m
+      labels:
+        severity: critical
+        component: translation-bridge
+      annotations:
+        summary: "Critical API latency detected"
+        description: "95th percentile latency is {{ $value }}s (threshold: 5s) on {{ $labels.pod }}"
+
+    # Resource Alerts
+    - alert: TranslationBridgeHighCPU
+      expr: rate(container_cpu_usage_seconds_total{namespace="translation-bridge",pod=~"translation-bridge-.*"}[5m]) > 1.8
+      for: 10m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High CPU usage"
+        description: "CPU usage is {{ $value | humanize }}% on pod {{ $labels.pod }}"
+
+    - alert: TranslationBridgeHighMemory
+      expr: container_memory_usage_bytes{namespace="translation-bridge",pod=~"translation-bridge-.*"} / container_spec_memory_limit_bytes{namespace="translation-bridge",pod=~"translation-bridge-.*"} > 0.85
+      for: 10m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High memory usage"
+        description: "Memory usage is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
+
+    # WebSocket Alerts
+    - alert: TranslationBridgeHighWebSocketConnections
+      expr: websocket_active_connections{job="translation-bridge"} > 80
+      for: 5m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High number of WebSocket connections"
+        description: "Pod {{ $labels.pod }} has {{ $value }} active WebSocket connections (threshold: 80)"
+
+    - alert: TranslationBridgeWebSocketErrors
+      expr: rate(websocket_errors_total{job="translation-bridge"}[5m]) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High WebSocket error rate"
+        description: "WebSocket error rate is {{ $value }} errors/sec on pod {{ $labels.pod }}"
+
+    # External Service Alerts
+    - alert: TranslationBridgeExternalAPIErrors
+      expr: rate(external_api_errors_total{job="translation-bridge"}[5m]) > 0.05
+      for: 10m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High external API error rate"
+        description: "External API ({{ $labels.service }}) error rate is {{ $value }} errors/sec"
+
+    - alert: TranslationBridgeCircuitBreakerOpen
+      expr: circuit_breaker_state{job="translation-bridge"} == 1
+      for: 5m
+      labels:
+        severity: critical
+        component: translation-bridge
+      annotations:
+        summary: "Circuit breaker is open"
+        description: "Circuit breaker for {{ $labels.service }} is open on pod {{ $labels.pod }}"
+
+    # Redis Alerts
+    - alert: RedisDown
+      expr: up{job="redis"} == 0
+      for: 3m
+      labels:
+        severity: critical
+        component: redis
+      annotations:
+        summary: "Redis instance is down"
+        description: "Redis instance {{ $labels.pod }} is down"
+
+    - alert: RedisHighMemory
+      expr: redis_memory_used_bytes{job="redis"} / redis_memory_max_bytes{job="redis"} > 0.9
+      for: 5m
+      labels:
+        severity: warning
+        component: redis
+      annotations:
+        summary: "Redis memory usage is high"
+        description: "Redis memory usage is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
+
+    - alert: RedisHighConnections
+      expr: redis_connected_clients{job="redis"} > 100
+      for: 5m
+      labels:
+        severity: warning
+        component: redis
+      annotations:
+        summary: "High number of Redis connections"
+        description: "Redis has {{ $value }} connected clients on pod {{ $labels.pod }}"
+
+    # Error Rate Alerts
+    - alert: TranslationBridgeHighErrorRate
+      expr: rate(http_requests_total{job="translation-bridge",status=~"5.."}[5m]) / rate(http_requests_total{job="translation-bridge"}[5m]) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+        component: translation-bridge
+      annotations:
+        summary: "High HTTP error rate"
+        description: "HTTP 5xx error rate is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
+
+    - alert: TranslationBridgeCriticalErrorRate
+      expr: rate(http_requests_total{job="translation-bridge",status=~"5.."}[5m]) / rate(http_requests_total{job="translation-bridge"}[5m]) > 0.10
+      for: 3m
+      labels:
+        severity: critical
+        component: translation-bridge
+      annotations:
+        summary: "Critical HTTP error rate"
+        description: "HTTP 5xx error rate is {{ $value | humanizePercentage }} on pod {{ $labels.pod }}"
