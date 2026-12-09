@@ -2,7 +2,6 @@
 
 > Real-time voice translation system enabling seamless multilingual conversations with sub-3-second latency.
 
-[translatelive-demo.webm](https://github.com/yourusername/TranslateLive/assets/demo.webm)
 
 ## Overview
 
@@ -85,7 +84,7 @@ Each stage includes circuit breakers, retry logic, and automatic fallbacks.
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/TranslateLive.git
+git clone https://github.com/sudheer215s/TranslateLive.git
 cd TranslateLive
 
 # Set up environment
